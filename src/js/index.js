@@ -1,6 +1,23 @@
 
 document.addEventListener('DOMContentLoaded', async () => {
+   
+   // offline functionality database and sw
     navigator.serviceWorker.register('sw.js');
+    const request = indexedDB.open('offline_sightingsDB', 1);
+    let offlineDB;
+
+    request.onsuccess = (e) => {
+        offlineDB = e.target.result;
+    };
+
+    request.onerror = (e) => { 
+        console.log("error opening offline db");
+    };
+
+    request.onupgradeneeded = (e) =>{
+        const offlineDB = e.target.result;
+        const objectStore = offlineDB.createObjectStore("queuedSightings", {keyPath: "client_uuid"});
+    };
 
     const sightingsPage = document.getElementById("sightings_page");
     const sightingsPageBtn = document.getElementById("sightings_page_btn");
@@ -226,6 +243,27 @@ document.addEventListener('DOMContentLoaded', async () => {
         imageInput.value = '';
     };
 
+    function uploadQueuedSightings(){
+
+    };
+
+    function addQueuedSightings(){
+        return new Promise((resolve, reject) => {
+            if(!offlineDB) {
+                reject(new Error("Offline Database failed: Not Open"));
+                return;
+            };
+
+            const transaction = offlineDB.transaction(["queuedSightings", "readwrite"]);
+            const objectStore = transaction.objectStore("queuedSightings");
+            objectStore.put(sighting);
+
+            transaction.oncomplete = () => {
+                resolve;
+            };
+        })
+    }
+
     function hideAllPages() {
         sightingsPage.style.display = 'none';
         mapPage.style.display = 'none';
@@ -379,7 +417,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
 
     window.addEventListener('online', () => {
-        fetchSightings();
+        uploadQueuedSightings();
     })
         
     // load form from previous session if exists
