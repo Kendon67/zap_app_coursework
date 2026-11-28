@@ -1,7 +1,7 @@
 
 document.addEventListener('DOMContentLoaded', async () => {
-   
-   // offline functionality database and sw
+
+    // offline functionality database and sw
     navigator.serviceWorker.register('sw.js');
     const request = indexedDB.open('offline_sightingsDB', 1);
     let offlineDB;
@@ -10,13 +10,13 @@ document.addEventListener('DOMContentLoaded', async () => {
         offlineDB = e.target.result;
     };
 
-    request.onerror = (e) => { 
+    request.onerror = (e) => {
         console.log("error opening offline db");
     };
 
-    request.onupgradeneeded = (e) =>{
+    request.onupgradeneeded = (e) => {
         const offlineDB = e.target.result;
-        const objectStore = offlineDB.createObjectStore("queuedSightings", {keyPath: "client_uuid"});
+        const objectStore = offlineDB.createObjectStore("queuedSightings", { keyPath: "client_uuid" });
     };
 
     const sightingsPage = document.getElementById("sightings_page");
@@ -248,9 +248,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     };
 
     // retrieve all stored sightings and reconstruct for upload
-    function uploadQueuedSightings(){
-        const objectStore = offlineDB.transaction("queuedSightings").objectStore("queuedSightings"); 
-        
+    function uploadQueuedSightings() {
+        const objectStore = offlineDB.transaction("queuedSightings").objectStore("queuedSightings");
+
+
         objectStore.getAll().onsuccess = (e) => {
             e.target.result.forEach((element) => {
                 console.log(element);
@@ -260,28 +261,30 @@ document.addEventListener('DOMContentLoaded', async () => {
         };
     };
 
-    window.uploadQueuedSightings = uploadQueuedSightings;
-
-    // TODO: implement this when complete, add further error handling?
-    function addQueuedSightings(){
+    // add the queued sightings to the offline database
+    function addQueuedSightings(sighting) {
         return new Promise((resolve, reject) => {
-            if(!offlineDB) {
-                reject(new Error("Offline Database failed: Not Open"));
+            if (!offlineDB) {
+                reject(new Error("Offline Database Error: Not Open"));
                 return;
             };
 
-            const transaction = offlineDB.transaction(["queuedSightings", "readwrite"]);
+            const transaction = offlineDB.transaction(["queuedSightings"], "readwrite");
             const objectStore = transaction.objectStore("queuedSightings");
             objectStore.put(sighting);
 
-            transaction.oncomplete = () => {
-                resolve;
-            };
-        })
-    }
+           transaction.oncomplete = () => {
+            resolve();
+           }
+
+           transaction.onerror = () => {
+            reject(new Error("Offline Database Error: Transaction failed"));
+           }
+        });
+    };
 
     // TODO: implement this, delete a sighting from the queue when uploaded to not store stale data
-    function deleteQueuedSighting(){
+    function deleteQueuedSighting() {
 
     }
 
@@ -290,10 +293,10 @@ document.addEventListener('DOMContentLoaded', async () => {
         mapPage.style.display = 'none';
     };
 
-//-------- Event Listeners --------//
+    //-------- Event Listeners --------//
 
-     // navigation button listeners
-     mapPageBtn.addEventListener('click', (e) => {
+    // navigation button listeners
+    mapPageBtn.addEventListener('click', (e) => {
         e.preventDefault();
         hideAllPages();
         mapPage.style.display = 'flex';
@@ -386,7 +389,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 canvas.setAttribute("height", height);
                 streaming = true;
             };
-        } catch (e) { 
+        } catch (e) {
             alert("Camera Couldn't Start, Please Try Again.");
         }
     });
@@ -432,7 +435,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     window.addEventListener('pagehide', () => {
         // store data from upload form
         const formFields = new FormData(uploadForm);
-        formFields.delete(imageInput.name); 
+        formFields.delete(imageInput.name);
         const json = JSON.stringify(Object.fromEntries(formFields));
         localStorage.setItem('form', json);
     });
@@ -443,15 +446,15 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     // load form from previous session if exists
     const json = localStorage.getItem('form')
-        if (json) {
-            const form = JSON.parse(json);
-        
-            Object.entries(form).forEach(([name, value]) => {
-                const field = uploadForm.elements.namedItem(name)
-                if (field) field.value = value;
-            });
+    if (json) {
+        const form = JSON.parse(json);
 
-            mortalitySelection.style.display = form.status === 'Dead' ? 'flex' : 'none';
+        Object.entries(form).forEach(([name, value]) => {
+            const field = uploadForm.elements.namedItem(name)
+            if (field) field.value = value;
+        });
+
+        mortalitySelection.style.display = form.status === 'Dead' ? 'flex' : 'none';
     };
 
     await fetchSightings();
