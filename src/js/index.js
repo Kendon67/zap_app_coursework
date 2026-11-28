@@ -273,19 +273,44 @@ document.addEventListener('DOMContentLoaded', async () => {
             const objectStore = transaction.objectStore("queuedSightings");
             objectStore.put(sighting);
 
-           transaction.oncomplete = () => {
-            resolve();
-           }
+            transaction.oncomplete = () => {
+                resolve();
+            }
 
-           transaction.onerror = () => {
-            reject(new Error("Offline Database Error: Transaction failed"));
-           }
+            transaction.onerror = () => {
+                reject(new Error("Offline Database Error: Transaction failed"));
+            }
+
+            transaction.onabort = () => {
+                reject(new Error("Offline Database Error: Transaction Aborted"));
+            }
         });
     };
 
     // TODO: implement this, delete a sighting from the queue when uploaded to not store stale data
-    function deleteQueuedSighting() {
+    function deleteQueuedSighting(cuuid) {
+        return new Promise((resolve, reject) => {
+            if (!offlineDB) {
+                reject(new Error("Offline Database Error: Not Open"));
+                return;
+            };
 
+            const transaction = offlineDB.transaction(["queuedSightings"], "readwrite");
+            const objectStore = transaction.objectStore("queuedSightings");
+            objectStore.delete(cuuid);
+
+            transaction.oncomplete = () => {
+                resolve();
+            }
+
+            transaction.onerror = () => {
+                reject(new Error("Offline Database Error: Deletion failed"));
+            }
+
+            transaction.onabort = () => {
+                reject(new Error("Offline Database Error: Transaction Aborted"));
+            }
+        })
     }
 
     function hideAllPages() {
