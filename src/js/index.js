@@ -83,6 +83,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     // uses fetched data to create cards for display to the user
+    //TODO: Error handling
     async function loadSightings() {
         sightingsContainer.innerHTML = '';
 
@@ -126,6 +127,9 @@ document.addEventListener('DOMContentLoaded', async () => {
                 sightingData.append("image", selectedImage);
             }
 
+            // TODO: determine if this is necessary and delete if not
+            const storedSightings = Object.fromEntries(sightingData.entries());
+
             const response = await fetch('../api/api.php', {
                 method: "POST",
                 body: sightingData
@@ -139,7 +143,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 uploadFormContainer.style.display = "none";
                 await fetchSightings();
             } else {
-                alert("Upload Attempt Failed, Please Try Again.") // update this
+                alert("Upload Attempt Failed, Please Try Again.") //TODO: add graceful error handling
             }
         } catch (e) {
             alert("Something Went Wrong. Please Try Again");
@@ -243,10 +247,22 @@ document.addEventListener('DOMContentLoaded', async () => {
         imageInput.value = '';
     };
 
+    // retrieve all stored sightings and reconstruct for upload
     function uploadQueuedSightings(){
-
+        const objectStore = offlineDB.transaction("queuedSightings").objectStore("queuedSightings"); 
+        
+        objectStore.getAll().onsuccess = (e) => {
+            e.target.result.forEach((element) => {
+                console.log(element);
+            })
+            // TODO: upload each element now when connectivity restored instead of logging 
+            // add further error handling
+        };
     };
 
+    window.uploadQueuedSightings = uploadQueuedSightings;
+
+    // TODO: implement this when complete, add further error handling?
     function addQueuedSightings(){
         return new Promise((resolve, reject) => {
             if(!offlineDB) {
@@ -262,6 +278,11 @@ document.addEventListener('DOMContentLoaded', async () => {
                 resolve;
             };
         })
+    }
+
+    // TODO: implement this, delete a sighting from the queue when uploaded to not store stale data
+    function deleteQueuedSighting(){
+
     }
 
     function hideAllPages() {
@@ -419,7 +440,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     window.addEventListener('online', () => {
         uploadQueuedSightings();
     })
-        
+
     // load form from previous session if exists
     const json = localStorage.getItem('form')
         if (json) {
