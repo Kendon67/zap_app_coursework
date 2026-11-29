@@ -113,6 +113,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     // upload a new sighting to the db
     async function uploadSighting() {
+        let storedSightings;
         try {
             const sightingData = new FormData(uploadForm);
             await getLocation();
@@ -127,13 +128,8 @@ document.addEventListener('DOMContentLoaded', async () => {
                 sightingData.append("image", selectedImage);
             }
 
-            // TODO: determine if this is necessary and delete if not
-            const storedSightings = Object.fromEntries(sightingData.entries());
-
-            const response = await fetch('../api/api.php', {
-                method: "POST",
-                body: sightingData
-            });
+            storedSightings = Object.fromEntries(sightingData.entries());
+            const response = await sendSighting(sightingData);
 
             if (response.ok) {
                 alert('Sighting Successfully Uploaded!');
@@ -146,9 +142,33 @@ document.addEventListener('DOMContentLoaded', async () => {
                 alert("Upload Attempt Failed, Please Try Again.") //TODO: add graceful error handling
             }
         } catch (e) {
-            alert("Something Went Wrong. Please Try Again");
-            console.error(e);
+            if (storedSightings && e.name === "NetworkError") {
+                await addQueuedSightings(storedSightings);
+                alert("Connectivity lost: upload has been stored.");
+                uploadForm.reset();
+                clearFile();
+                clearPhoto();
+                uploadFormContainer.style.display = 'none';
+            } else {
+                alert("Something Went Wrong. Please Try Again");
+                console.error(e);
+            }
         }
+    }
+
+    // perform api function to use in upload sighting
+    async function sendSighting(sightingData) {
+        return fetch('../api/api.php', {
+            method: "POST",
+            body: sightingData
+        }).catch(e => {
+            if (e instanceof TypeError) {
+                const error = new Error("Network failure");
+                error.name = "NetworkError";
+                throw error;
+            }
+            throw e;
+        });
     }
 
     function getLocation() {
@@ -248,17 +268,35 @@ document.addEventListener('DOMContentLoaded', async () => {
     };
 
     // retrieve all stored sightings and reconstruct for upload
-    function uploadQueuedSightings() {
-        const objectStore = offlineDB.transaction("queuedSightings").objectStore("queuedSightings");
+    async function uploadQueuedSightings() {
+        if (!offlineDB) { 
+            return; 
+        }
 
+        const sightingObjects = await new Promise((resolve, reject) => {
+            const objectStore = offlineDB.transaction("queuedSightings").objectStore("queuedSightings");
+            const request = objectStore.getAll();
 
-        objectStore.getAll().onsuccess = (e) => {
-            e.target.result.forEach((element) => {
-                console.log(element);
-            })
-            // TODO: upload each element now when connectivity restored instead of logging 
-            // add further error handling
-        };
+            request.onsuccess = () => resolve(request.result);
+            request.onerror = () => reject(request.error);
+        });
+
+        // iterate through indexdb objects, try to upload, if successful delete item else catch the network error
+        for (const sightingObject of sightingObjects) {
+            const formData = new FormData();
+            Object.entries(sightingObject).forEach(([key, value]) => formData.append(key, value));
+            try {
+                const response = await sendSighting(formData);
+                if (response.ok) {
+                    await deleteQueuedSighting(sightingObject.client_uuid);
+                }
+            } catch (e) {
+                if (e.name === "NetworkError") {
+                    break;
+                }
+                console.error(e);
+            }
+        }
     };
 
     // add the queued sightings to the offline database
@@ -287,7 +325,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
     };
 
-    // TODO: implement this, delete a sighting from the queue when uploaded to not store stale data
+    // deletes sighting from the offline queue, to be used when connectivity is restored and it is uploaded
     function deleteQueuedSighting(cuuid) {
         return new Promise((resolve, reject) => {
             if (!offlineDB) {
