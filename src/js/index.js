@@ -3,11 +3,14 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     // offline functionality database and sw
     navigator.serviceWorker.register('sw.js');
-    const request = indexedDB.open('offline_sightingsDB', 1);
     let offlineDB;
+    const request = indexedDB.open('offline_sightingsDB', 1);
 
     request.onsuccess = (e) => {
         offlineDB = e.target.result;
+        if (navigator.onLine) {
+            uploadQueuedSightings();
+        }
     };
 
     request.onerror = (e) => {
@@ -269,8 +272,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     // retrieve all stored sightings and reconstruct for upload
     async function uploadQueuedSightings() {
-        if (!offlineDB) { 
-            return; 
+        if (!offlineDB) {
+            return;
         }
 
         const sightingObjects = await new Promise((resolve, reject) => {
@@ -348,8 +351,8 @@ document.addEventListener('DOMContentLoaded', async () => {
             transaction.onabort = () => {
                 reject(new Error("Offline Database Error: Transaction Aborted"));
             }
-        })
-    }
+        });
+    };
 
     function hideAllPages() {
         sightingsPage.style.display = 'none';
@@ -406,7 +409,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         stopCamera();
         cameraContainer.style.display = 'none';
         photoPicker.style.display = 'flex';
-    })
+    });
 
     captureBtn.addEventListener('click', (e) => {
         e.preventDefault();
@@ -416,14 +419,14 @@ document.addEventListener('DOMContentLoaded', async () => {
     retakePhotoBtn.addEventListener('click', (e) => {
         e.preventDefault();
         clearPhoto();
-    })
+    });
 
     flipCameraBtn.addEventListener('click', (e) => {
         e.preventDefault();
         stopCamera();
         cameraFacing = cameraFacing === 'environment' ? 'user' : 'environment';
         startCamera();
-    })
+    });
 
     // save photo file for use in API 
     confirmPhotoBtn.addEventListener('click', (e) => {
@@ -478,7 +481,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     uploadBtn.addEventListener("click", (e) => {
         e.preventDefault();
         uploadFormContainer.style.display = "flex";
-    })
+    });
 
     uploadForm.addEventListener("submit", (e) => {
         e.preventDefault();
@@ -494,7 +497,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         uploadFormContainer.style.display = 'none';
     });
 
-
     window.addEventListener('pagehide', () => {
         // store data from upload form
         const formFields = new FormData(uploadForm);
@@ -502,10 +504,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         const json = JSON.stringify(Object.fromEntries(formFields));
         localStorage.setItem('form', json);
     });
-
-    window.addEventListener('online', () => {
-        uploadQueuedSightings();
-    })
 
     // load form from previous session if exists
     const json = localStorage.getItem('form')
