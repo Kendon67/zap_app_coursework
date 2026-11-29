@@ -505,6 +505,10 @@ document.addEventListener('DOMContentLoaded', async () => {
         localStorage.setItem('form', json);
     });
 
+    window.addEventListener('isOnline', () => {
+        uploadQueuedSightings();
+    });
+
     // load form from previous session if exists
     const json = localStorage.getItem('form')
     if (json) {
