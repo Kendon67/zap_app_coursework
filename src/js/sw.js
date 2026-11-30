@@ -21,9 +21,14 @@ self.addEventListener('fetch', (e) => {
     if (e.request.method !== "GET") {
         return;
     }
-    e.respondWith(
-        cacheAPI(e)
-    )
+
+    if (e.request.url.includes('/api/api.php')) {
+        e.respondWith(cacheAPI(e));
+    } else{
+        e.respondWith(caches.match(e.request).then((response) => {
+            return response || fetch(e.request);
+        }))
+    }
 });
 
 // attempt response from online API, if fails, fallback to cached response
@@ -41,5 +46,5 @@ async function cacheAPI(e) {
         }
     } catch {
         return cachedResponse || Response.error();
-    } 
+    }
 }

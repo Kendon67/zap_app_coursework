@@ -170,7 +170,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
     }
 
-    function getLocation() {
+    async function getLocation() {
         navigator.geolocation.getCurrentPosition(() => {
             userLat = position.coords.latitude;
             userLong = position.coords.longitude;
@@ -472,7 +472,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         localStorage.setItem('form', json);
     });
 
-    window.addEventListener('isOnline', () => {
+    window.addEventListener('online', () => {
         uploadQueuedSightings();
     });
 
