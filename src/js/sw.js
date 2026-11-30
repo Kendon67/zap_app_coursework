@@ -24,7 +24,7 @@ self.addEventListener('fetch', (e) => {
                 if (response.ok) {
                     const responseToCache = response.clone();
                     caches.open(cacheName).then((cache) => {
-                        cache.put(e.request, responsetoCache);
+                        cache.put(e.request, responseToCache);
                     });
                 }
                 return response;

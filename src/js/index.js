@@ -272,7 +272,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     // retrieve all stored sightings and reconstruct for upload
     async function uploadQueuedSightings() {
-        if (!offlineDB) {
+        if (!offlineDB || syncing) {
             return;
         }
 
@@ -505,7 +505,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         localStorage.setItem('form', json);
     });
 
-    window.addEventListener('isOnline', () => {
+    window.addEventListener('online', () => {
         uploadQueuedSightings();
     });
 
