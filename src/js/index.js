@@ -24,9 +24,6 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     const sightingsPage = document.getElementById("sightings_page");
     const sightingsPageBtn = document.getElementById("sightings_page_btn");
-    const mapPage = document.getElementById("map_page");
-    const mapPageBtn = document.getElementById("map_page_btn");
-
     const sightingsContainer = document.querySelector('#sightings_container');
     let sightingsArray = [];
 
@@ -124,8 +121,8 @@ document.addEventListener('DOMContentLoaded', async () => {
             sightingData.append("latitude", lat);
             sightingData.append("longitude", long);
             sightingData.append("gps_accuracy", accuracy);
-            sightingData.append("client_uuid", getUUID());
-            sightingData.append("date", getDate());
+            sightingData.append("client_uuid", crypto.randomUUID());
+            sightingData.append("date", new Date().toISOString().split('T')[0]);
 
             if (selectedImage) {
                 sightingData.append("image", selectedImage);
@@ -176,30 +173,15 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     function getLocation() {
         return new Promise((resolve, reject) => {
-            navigator.geolocation.getCurrentPosition(
-                (position) => {
-                    showPosition(position);
-                    resolve();
-                },
-                reject
-            );
+            navigator.geolocation.getCurrentPosition(() => {
+                lat = position.coords.latitude;
+                long = position.coords.longitude
+                accuracy = position.coords.accurac
+                resolve();
+            },
+                reject);
         });
     }
-
-    function getUUID() {
-        return crypto.randomUUID();
-    };
-
-    function getDate() {
-        const date = new Date().toISOString().split('T')[0];
-        return date;
-    };
-
-    function showPosition(position) {
-        lat = position.coords.latitude;
-        long = position.coords.longitude
-        accuracy = position.coords.accuracy
-    };
 
     // ask user for camera permission and start stream feed
     async function startCamera() {
@@ -236,7 +218,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
     };
 
-    // capture user photo and display it
+    // capture user photo and display it on the HTML canvas
     function capturePhoto() {
         if (width && height && streaming) {
             clearFile();
@@ -328,7 +310,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
     };
 
-    // deletes sighting from the offline queue, to be used when connectivity is restored and it is uploaded
+    // deletes sighting from the offline queue
     function deleteQueuedSighting(cuuid) {
         return new Promise((resolve, reject) => {
             if (!offlineDB) {
@@ -354,19 +336,9 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
     };
 
-    function hideAllPages() {
-        sightingsPage.style.display = 'none';
-        mapPage.style.display = 'none';
-    };
-
     //-------- Event Listeners --------//
 
     // navigation button listeners
-    mapPageBtn.addEventListener('click', (e) => {
-        e.preventDefault();
-        hideAllPages();
-        mapPage.style.display = 'flex';
-    });
 
     sightingsPageBtn.addEventListener('click', (e) => {
         e.preventDefault();
@@ -497,8 +469,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         uploadFormContainer.style.display = 'none';
     });
 
+    // store upload form data as an object in local storage
     window.addEventListener('pagehide', () => {
-        // store data from upload form
         const formFields = new FormData(uploadForm);
         formFields.delete(imageInput.name);
         const json = JSON.stringify(Object.fromEntries(formFields));
