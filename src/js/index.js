@@ -171,11 +171,19 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     async function getLocation() {
-        navigator.geolocation.getCurrentPosition(() => {
-            userLat = position.coords.latitude;
-            userLong = position.coords.longitude;
-            gpsAccuracy = position.coords.accuracy;
-        })
+        return new Promise((resolve, reject) => {
+            navigator.geolocation.getCurrentPosition((position) => {
+                userLat = position.coords.latitude;
+                userLong = position.coords.longitude;
+                gpsAccuracy = position.coords.accuracy;
+                resolve();
+            },
+                (err) => {
+                    reject(err);
+                }
+            )
+        }
+        );
     }
 
     // ask user for camera permission and start stream feed
