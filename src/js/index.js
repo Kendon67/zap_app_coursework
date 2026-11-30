@@ -28,9 +28,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     let sightingsArray = [];
 
     // gps and date variables for use in formdata
-    let lat;
-    let long;
-    let accuracy;
+    let userLat;
+    let userLong;
+    let gpsAccuracy;
 
     const uploadFormContainer = document.getElementById("upload_form_container");
     const statusRadios = document.querySelectorAll('input[name="status"]');
@@ -86,7 +86,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     //TODO: Error handling
     async function loadSightings() {
         sightingsContainer.innerHTML = '';
-
         sightingsArray.forEach(sighting => {
             const sightingCard = document.createElement('div');
             sightingCard.classList.add('card');
@@ -118,9 +117,9 @@ document.addEventListener('DOMContentLoaded', async () => {
             const sightingData = new FormData(uploadForm);
             await getLocation();
 
-            sightingData.append("latitude", lat);
-            sightingData.append("longitude", long);
-            sightingData.append("gps_accuracy", accuracy);
+            sightingData.append("latitude", userLat);
+            sightingData.append("longitude", userLong);
+            sightingData.append("gps_accuracy", gpsAccuracy);
             sightingData.append("client_uuid", crypto.randomUUID());
             sightingData.append("date", new Date().toISOString().split('T')[0]);
 
@@ -172,15 +171,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     function getLocation() {
-        return new Promise((resolve, reject) => {
-            navigator.geolocation.getCurrentPosition(() => {
-                lat = position.coords.latitude;
-                long = position.coords.longitude
-                accuracy = position.coords.accurac
-                resolve();
-            },
-                reject);
-        });
+        navigator.geolocation.getCurrentPosition(() => {
+            userLat = position.coords.latitude;
+            userLong = position.coords.longitude;
+            gpsAccuracy = position.coords.accuracy;
+        })
     }
 
     // ask user for camera permission and start stream feed
@@ -254,7 +249,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     // retrieve all stored sightings and reconstruct for upload
     async function uploadQueuedSightings() {
-        if (!offlineDB || syncing) {
+        if (!offlineDB) {
             return;
         }
 
@@ -477,7 +472,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         localStorage.setItem('form', json);
     });
 
-    window.addEventListener('online', () => {
+    window.addEventListener('isOnline', () => {
         uploadQueuedSightings();
     });
 

@@ -16,29 +16,30 @@ self.addEventListener('install', (e) => {
     );
 });
 
-// caches api for the get sightings and displays when offline
+// fetch api response
 self.addEventListener('fetch', (e) => {
-    if (e.request.url.includes('/api/api.php') &&e.request.method === 'GET') {
-        e.respondWith(
-            fetch(e.request).then((response) => {
-                if (response.ok) {
-                    const responseToCache = response.clone();
-                    caches.open(cacheName).then((cache) => {
-                        cache.put(e.request, responseToCache);
-                    });
-                }
-                return response;
-            }).catch(() => {
-                return caches.match(e.request);
-            })
-        );
+    if (e.request.method !== "GET") {
         return;
     }
-
-    // serve cache content
     e.respondWith(
-        caches.match(e.request).then((response) => {
-            return response || fetch(e.request);
-        })
-    );
+        cacheAPI(e)
+    )
 });
+
+// attempt response from online API, if fails, fallback to cached response
+async function cacheAPI(e) {
+    const cache = await caches.open(cacheName);
+    const cachedResponse = await cache.match(e.request);
+    try {
+        const apiResponse = await fetch(e.request);
+
+        if (apiResponse.ok) {
+            await cache.put(e.request, apiResponse.clone());
+            return apiResponse;
+        } else {
+            return cachedResponse;
+        }
+    } catch {
+        return cachedResponse || Response.error();
+    } 
+}
