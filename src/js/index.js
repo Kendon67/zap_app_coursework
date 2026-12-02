@@ -22,6 +22,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         const objectStore = offlineDB.createObjectStore("queuedSightings", { keyPath: "client_uuid" });
     };
 
+    // main page elements
     const sightingsPage = document.getElementById("sightings_page");
     const sightingsPageBtn = document.getElementById("sightings_page_btn");
     const sightingsContainer = document.querySelector('#sightings_container');
@@ -69,11 +70,16 @@ document.addEventListener('DOMContentLoaded', async () => {
         try {
             const response = await fetch('../api/api.php');
             if (!response.ok) {
-                // fail state
-            } else if (response.status === 204) {
-                // no data state
-            }
+                alert("Something Went Wrong. Please Try Again");
+                throw new Error(`HTTP error status: ${response.status}`);
 
+            } else if(response.status === 204) {
+                sightingsArray = [];
+                loadSightings();
+                sightingsContainer.innerHTML = '<p id="no_sightings">No Sightings Found</p>';
+                return;
+            }
+            
             const data = await response.json();
             sightingsArray = data.results;
             loadSightings();
@@ -83,7 +89,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     // uses fetched data to create cards for display to the user
-    //TODO: Error handling
     async function loadSightings() {
         sightingsContainer.innerHTML = '';
         sightingsArray.forEach(sighting => {
@@ -138,7 +143,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 uploadFormContainer.style.display = "none";
                 await fetchSightings();
             } else {
-                alert("Upload Attempt Failed, Please Try Again.") //TODO: add graceful error handling
+                alert("Upload Attempt Failed, Please Try Again.");
             }
         } catch (e) {
             if (storedSightings && e.name === "NetworkError") {
@@ -277,6 +282,9 @@ document.addEventListener('DOMContentLoaded', async () => {
                 const response = await sendSighting(formData);
                 if (response.ok) {
                     await deleteQueuedSighting(sightingObject.client_uuid);
+                } else {
+                    alert("Upload Attempt Failed, Please Try Again.");
+                    throw new Error("Upload Failed");
                 }
             } catch (e) {
                 if (e.name === "NetworkError") {
@@ -414,8 +422,10 @@ document.addEventListener('DOMContentLoaded', async () => {
 
                 stopCamera();
                 cameraContainer.style.display = 'none';
+            } else {
+                alert("Photo Capture Failed. Please Try Again.");
             }
-        }, 'image/jpeg');
+        },'image/jpeg');
     });
 
     // create streaming window and start camera
@@ -480,8 +490,14 @@ document.addEventListener('DOMContentLoaded', async () => {
         localStorage.setItem('form', json);
     });
 
-    window.addEventListener('online', () => {
-        uploadQueuedSightings();
+    // check for restored connectivity and upload any queued sightings
+    window.addEventListener('online', async () => {
+        try {
+            await uploadQueuedSightings();
+            alert("Connectivity Restored: Queued Sightings Uploaded."); 
+        } catch (e) {
+            console.error("online sync error: ", e);
+        }
     });
 
     // load form from previous session if exists
