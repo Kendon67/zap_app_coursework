@@ -480,8 +480,14 @@ document.addEventListener('DOMContentLoaded', async () => {
         localStorage.setItem('form', json);
     });
 
-    window.addEventListener('online', () => {
-        uploadQueuedSightings();
+    // check for restored connectivity and upload any queued sightings
+    window.addEventListener('online', async () => {
+        const queuedSightings = await getQueuedSightings();
+
+        if (queuedSightings.length > 0) {
+            alert("Connectivity Restored: Uploading Queued Sightings");
+            await uploadQueuedSightings();
+        }
     });
 
     // load form from previous session if exists
