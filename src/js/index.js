@@ -22,6 +22,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         const objectStore = offlineDB.createObjectStore("queuedSightings", { keyPath: "client_uuid" });
     };
 
+    // main page elements
     const sightingsPage = document.getElementById("sightings_page");
     const sightingsPageBtn = document.getElementById("sightings_page_btn");
     const sightingsContainer = document.querySelector('#sightings_container');
@@ -88,7 +89,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     // uses fetched data to create cards for display to the user
-    //TODO: Error handling
     async function loadSightings() {
         sightingsContainer.innerHTML = '';
         sightingsArray.forEach(sighting => {
@@ -143,7 +143,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 uploadFormContainer.style.display = "none";
                 await fetchSightings();
             } else {
-                alert("Upload Attempt Failed, Please Try Again.") //TODO: add graceful error handling
+                alert("Upload Attempt Failed, Please Try Again.");
             }
         } catch (e) {
             if (storedSightings && e.name === "NetworkError") {
