@@ -4,7 +4,7 @@ const cacheFiles = [
     './index.html',
     './index.css',
     './index.js',
-    // './manifest.webmanifest'
+    './manifest.json'
 ];
 
 // install sw & cache content
