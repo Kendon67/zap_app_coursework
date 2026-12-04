@@ -500,6 +500,10 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
     });
 
+    window.addEventListener('offline', () => {
+        alert("Connectivity Lost: Sightings will be uploaded when connectivity is restored.");
+    });
+
     // load form from previous session if exists
     const json = localStorage.getItem('form')
     if (json) {
