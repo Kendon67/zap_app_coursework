@@ -24,7 +24,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     // main page elements
     const sightingsPage = document.getElementById("sightings_page");
-    const sightingsPageBtn = document.getElementById("sightings_page_btn");
+
     const sightingsContainer = document.querySelector('#sightings_container');
     let sightingsArray = [];
 
@@ -348,14 +348,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     };
 
     //-------- Event Listeners --------//
-
-    // navigation button listeners
-
-    sightingsPageBtn.addEventListener('click', (e) => {
-        e.preventDefault();
-        hideAllPages();
-        sightingsPage.style.display = 'block';
-    });
 
     // open picker for image upload options
     addImageBtn.addEventListener('click', (e) => {
