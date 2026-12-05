@@ -326,8 +326,9 @@ button {
     color: var(--forest);
     font-size: 1.5rem;
     text-align: center;
+    margin-bottom: 6px;
+    
 }
-
 
 .form_btn{
     width: 100%;
@@ -343,6 +344,26 @@ button {
     background-color: var(--forest-light);
 }
 
+#close_form_btn {
+    background-color: var(--forest-light);
+    color: var(--forest);
+    border: 1px solid black;
+    right: 16px;
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    background: transparent;
+    color: var(--muted);
+    border: none;
+    font-size: 28px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+#close_form_btn:hover {
+    background-color: var(--border);
+    color: var(--forest);
+}
 
 #mortality_type {
     display: none;
