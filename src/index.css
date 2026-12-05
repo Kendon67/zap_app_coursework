@@ -11,6 +11,8 @@
     --muted: #78847B;
     --border: #E6E1D6;
     --shadow: 0 4px 16px rgba(25, 61, 50, 0.07);
+    --header-text: 'Montserrat';font-size: 22px;
+    --main-text: 'Inter';font-size: 16px;
 }
 
 * {
@@ -26,42 +28,65 @@ body {
     padding: 0 0 90px;
     background-color: var(--cream);
     color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont,
-                 "Segoe UI", sans-serif;
 }
 
 #sightings_page{
     padding-bottom: 100px;
 }
 
-/* Navbar styles */
-.navbar {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    width: 100%;
-    display: flex;
-    justify-content: space-around;
-    align-items: center;
+/* Banner styling */
+.banner {
     background: var(--forest);
-    padding: 12px;
-    z-index: 100;
-}
-
-.navbar button {
-    background: none;
-    border: none;
     color: var(--cream);
-    font-size: 15px;
-    font-weight: 600;
-    padding: 10px;
+    padding: 20px 5%;
 }
 
-.navbar button span {
-    display: block;
-    font-size: 22px;
-    margin-bottom: 4px;
+.banner_content {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
 }
+
+.banner_content h1 {
+    font-size: 1.8rem;
+    font-family: var(--header-text);
+    margin: 0;
+    align-self: start;
+}
+
+#upload_btn {
+    background: var(--cream);
+    color: var(--forest);
+    border: none;
+    border-radius: 8px;
+    padding: 11px 18px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+#upload_btn:hover {
+    background: var(--sand);
+}
+
+@media (max-width: 600px) {
+    .banner {
+        padding: 16px 5%;
+    }
+
+    .banner_content h1 {
+        font-size: 1.4rem;
+    }
+
+    #upload_btn {
+        padding: 10px 12px;
+        font-size: 0.85rem;
+    }
+}
+
+
 /* list view/card styling */
 
 .list-view {
@@ -83,7 +108,6 @@ body {
     grid-template-columns: 1fr;
     gap: 16px;
 }
-
 
 .card {
     width: 100%;
