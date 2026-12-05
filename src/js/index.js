@@ -23,8 +23,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     };
 
     // main page elements
-    const sightingsPage = document.getElementById("sightings_page");
-
     const sightingsContainer = document.querySelector('#sightings_container');
     let sightingsArray = [];
 
@@ -73,13 +71,13 @@ document.addEventListener('DOMContentLoaded', async () => {
                 alert("Something Went Wrong. Please Try Again");
                 throw new Error(`HTTP error status: ${response.status}`);
 
-            } else if(response.status === 204) {
+            } else if (response.status === 204) {
                 sightingsArray = [];
                 loadSightings();
                 sightingsContainer.innerHTML = '<p id="no_sightings">No Sightings Found</p>';
                 return;
             }
-            
+
             const data = await response.json();
             sightingsArray = data.results;
             loadSightings();
@@ -95,14 +93,6 @@ document.addEventListener('DOMContentLoaded', async () => {
             const sightingCard = document.createElement('div');
             sightingCard.classList.add('card');
 
-            if (sighting.image_path) {
-                const img = document.createElement('img');
-                img.src = '../' + sighting.image_path;
-                img.alt = `Photo of ${sighting.species}`;
-                img.loading = 'lazy';
-                sightingCard.appendChild(img);
-            }
-
             sightingCard.innerHTML = `
                 <h3>${sighting.species}</h3>
                 <p>Status: ${sighting.status}</p>
@@ -110,6 +100,15 @@ document.addEventListener('DOMContentLoaded', async () => {
                 <p>Latitude: ${sighting.latitude}</p>
                 <p>Longitude: ${sighting.longitude}</p>
             `;
+
+            if (sighting.image_path) {
+                const img = document.createElement('img');
+                img.src = '../' + sighting.image_path;
+                img.alt = `Photo of ${sighting.species}`;
+                img.loading = 'lazy';
+
+                sightingCard.prepend(img);
+            }
 
             sightingsContainer.appendChild(sightingCard);
         });
@@ -417,7 +416,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             } else {
                 alert("Photo Capture Failed. Please Try Again.");
             }
-        },'image/jpeg');
+        }, 'image/jpeg');
     });
 
     // create streaming window and start camera
@@ -486,7 +485,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     window.addEventListener('online', async () => {
         try {
             await uploadQueuedSightings();
-            alert("Connectivity Restored: Queued Sightings Uploaded."); 
+            alert("Connectivity Restored: Queued Sightings Uploaded.");
         } catch (e) {
             console.error("online sync error: ", e);
         }
