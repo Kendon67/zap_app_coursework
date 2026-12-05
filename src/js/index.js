@@ -91,10 +91,12 @@ document.addEventListener('DOMContentLoaded', async () => {
         sightingsContainer.innerHTML = '';
 
         sightingsArray.forEach(sighting => {
-            const sightingCard = document.createElement('div');
-            sightingCard.classList.add('card');
+            const sightingsCard = document.createElement('div');
+            sightingsCard.classList.add('card');
+            const cardContent = document.createElement('div');
+            cardContent.classList.add('card_content');
 
-            sightingCard.innerHTML = `
+            cardContent.innerHTML = `
             <h3>${sighting.species}</h3>
             <p>Status: ${sighting.status}</p>
             <p>Date: ${sighting.date}</p>
@@ -107,11 +109,11 @@ document.addEventListener('DOMContentLoaded', async () => {
                 img.src = '../' + sighting.image_path;
                 img.alt = `Photo of ${sighting.species}`;
                 img.loading = 'lazy';
-
-                sightingCard.prepend(img);
+                sightingsCard.appendChild(img);
             }
 
-            sightingsContainer.appendChild(sightingCard);
+            sightingsCard.appendChild(cardContent);
+            sightingsContainer.appendChild(sightingsCard);
         });
     }
 

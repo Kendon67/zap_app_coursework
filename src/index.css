@@ -126,21 +126,24 @@ body {
 }
 
 .card_content {
+    display: flex;
+    flex-direction: column;
     flex: 1;
     min-width: 0;
+    gap: 5px;
 }
 
-.card h3 {
+.card_content h3 {
+    margin: 0 0 6px;
     color: var(--forest);
-    font-size: 1.25rem;
-    margin: 0 0 12px;
+    font-size: 1.2rem;
 }
 
-.card p {
+.card_content p {
+    margin: 0;
     color: var(--muted);
-    font-size: 0.95rem;
+    font-size: 0.9rem;
     line-height: 1.5;
-    margin: 0 0 8px;
 }
 
 @media (max-width: 500px) {
