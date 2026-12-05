@@ -89,17 +89,18 @@ document.addEventListener('DOMContentLoaded', async () => {
     // uses fetched data to create cards for display to the user
     async function loadSightings() {
         sightingsContainer.innerHTML = '';
+
         sightingsArray.forEach(sighting => {
             const sightingCard = document.createElement('div');
             sightingCard.classList.add('card');
 
             sightingCard.innerHTML = `
-                <h3>${sighting.species}</h3>
-                <p>Status: ${sighting.status}</p>
-                <p>Date: ${sighting.date}</p>
-                <p>Latitude: ${sighting.latitude}</p>
-                <p>Longitude: ${sighting.longitude}</p>
-            `;
+            <h3>${sighting.species}</h3>
+            <p>Status: ${sighting.status}</p>
+            <p>Date: ${sighting.date}</p>
+            ${sighting.mortality_type ? `<p>Mortality: ${sighting.mortality_type}</p>` : ''}
+            <p>Latitude: ${sighting.latitude}</p>
+            <p>Longitude: ${sighting.longitude}</p>`;
 
             if (sighting.image_path) {
                 const img = document.createElement('img');
