@@ -90,7 +90,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     // uses fetched data to create cards for display to the user
     async function loadSightings() {
         sightingsContainer.innerHTML = '';
-        sightingsCount.textContent = sightingsArray.length;
+        sightingsCount.textContent = sightingsArray.length +  " Recorded Sightings";
 
         sightingsArray.forEach(sighting => {
             const sightingsCard = document.createElement('div');
