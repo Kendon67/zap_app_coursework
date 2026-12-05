@@ -89,21 +89,24 @@ body {
 
 
 /* list view/card styling */
-
-#card_container {
+#sightings_container {
     width: 100%;
-    max-width: 900px;
     margin: 20px auto;
-    padding: 0 16px;
-
-    display: grid;
-    grid-template-columns: 1fr;
+    padding: 0 20px;
+    display: flex;
+    flex-direction: column;
     gap: 16px;
 }
 
 .card {
     width: 100%;
-    box-sizing: border-box;
+    padding: 16px;
+    background-color: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .card:hover {
@@ -114,16 +117,17 @@ body {
 .card img {
     display: block;
     width: 100%;
-    height: 100%;
+    height: 180px;
     object-fit: cover;
-    border-radius: 12px;
+    border-radius: 8px;
+    margin-bottom: 14px;
 }
 
-.card h2 {
+.card h3 {
     color: var(--forest);
     font-size: 1.25rem;
     font-weight: 650;
-    margin: 0 0 8px;
+    margin: 0 0 12px;
 }
 
 .card p {
@@ -133,37 +137,9 @@ body {
     margin: 0 0 8px;
 }
 
-.card footer {
-    background-color: #EDF1E9;
-    color: var(--forest);
-    padding: 12px;
-    border-radius: 10px;
-    font-size: 0.9rem;
-}
-
-
 @media (min-width: 600px) {
-
-    #card_container {
-        grid-template-columns:
-            repeat(auto-fill, minmax(260px, 1fr));
-    }
-    .navbar {
-        min-height: 70px;
-    }
-}
-
-
-@media (max-width: 380px) {
-    .navbar a {
-        font-size: 11px;
-        padding: 8px 2px;
-    }
-    .card {
-        padding: 10px;
-    }
-    .card h2 {
-        font-size: 1.1rem;
+    #sightings_container {
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
     }
 }
 
