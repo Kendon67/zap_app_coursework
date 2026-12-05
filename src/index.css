@@ -183,17 +183,6 @@ button {
 }
 
 /* camera feature styling*/
-#add_image_btn {
-    width: 100%;
-    padding: 14px;
-    background-color: var(--forest);
-    color: var(--white);
-    border: none;
-    border-radius: 12px;
-    font-size: 16px;
-    font-weight: 600;
-    cursor: pointer;
-}
 
 .photo_picker {
     display: none;
@@ -305,7 +294,7 @@ button {
 
 /* upload form styling*/
 .upload_form {
-    display: none;
+    display: flex;
     position: fixed;
     z-index: 1;
     left: 0;
@@ -316,15 +305,55 @@ button {
     background-color: rgba(0, 0, 0, 0.4);
     flex-direction: column;
     gap: 0.75rem;
+    border-radius: 8px;
 }
 
 .upload_form_content {
-    background-color: #fefefe;
-    margin: 15% auto;
-    padding: 20px;
-    border: 1px solid #888
+    display: flex;
+    background-color: var(--cream);
+    width: 90%;
+    max-width: 450px;
+    margin: auto;
+    padding: 30px;
+    gap: 10px;
+    flex-direction: column;
+    border-radius: 12px;
+    box-shadow: var(--shadow);
 }
+
+.upload_form_content h2 {
+    margin: 0;
+    color: var(--forest);
+    font-size: 1.5rem;
+    text-align: center;
+}
+
+
+.form_btn{
+    width: 100%;
+    padding: 12px;
+    background-color: var(--forest);
+    color: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-size: 0.95rem;
+}
+
+.form_btn:hover {
+    background-color: var(--forest-light);
+}
+
 
 #mortality_type {
     display: none;
+}
+
+@media (max-width: 500px) {
+    .upload_form_content {
+        padding: 22px;
+    }
+
+    .upload_form_content h2 {
+        font-size: 1.3rem;
+    }
 }
