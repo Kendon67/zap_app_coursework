@@ -42,8 +42,9 @@ body {
 }
 
 .banner_content {
-    max-width: 1400px;
-    margin: 0 auto;
+    width: 100%;
+    max-width: none;
+    margin: 0;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -88,15 +89,6 @@ body {
 
 
 /* list view/card styling */
-
-.list-view {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 1rem;
-    padding: 1rem;
-    width: 100%;
-    box-sizing: border-box;
-}
 
 #card_container {
     width: 100%;
@@ -156,11 +148,6 @@ body {
         grid-template-columns:
             repeat(auto-fill, minmax(260px, 1fr));
     }
-
-    .list-view {
-        padding: 24px;
-    }
-
     .navbar {
         min-height: 70px;
     }
@@ -168,16 +155,13 @@ body {
 
 
 @media (max-width: 380px) {
-
     .navbar a {
         font-size: 11px;
         padding: 8px 2px;
     }
-
     .card {
         padding: 10px;
     }
-
     .card h2 {
         font-size: 1.1rem;
     }
@@ -338,8 +322,3 @@ button {
 #mortality_type {
     display: none;
 }
-
-
-/*TODO: 
-* Fix bug where highlighted card will overlap the nav bar
-*/
