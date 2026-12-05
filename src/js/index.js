@@ -24,6 +24,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     // main page elements
     const sightingsContainer = document.querySelector('#sightings_container');
+    const sightingsCount = document.getElementById('sightings_count');
     let sightingsArray = [];
 
     // gps and date variables for use in formdata
@@ -71,7 +72,6 @@ document.addEventListener('DOMContentLoaded', async () => {
             if (!response.ok) {
                 alert("Something Went Wrong. Please Try Again");
                 throw new Error(`HTTP error status: ${response.status}`);
-
             } else if (response.status === 204) {
                 sightingsArray = [];
                 loadSightings();
@@ -90,6 +90,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     // uses fetched data to create cards for display to the user
     async function loadSightings() {
         sightingsContainer.innerHTML = '';
+        sightingsCount.textContent = sightingsArray.length;
 
         sightingsArray.forEach(sighting => {
             const sightingsCard = document.createElement('div');

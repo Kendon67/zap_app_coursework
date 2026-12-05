@@ -87,6 +87,21 @@ body {
     }
 }
 
+#sightings_count {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+
+    margin: 20px;
+    padding: 16px 20px;
+
+    background-color: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+
+    color: var(--forest);
+}
 
 /* list view/card styling */
 #sightings_container {
@@ -294,7 +309,7 @@ button {
 
 /* upload form styling*/
 .upload_form {
-    display: flex;
+    display: none;
     position: fixed;
     z-index: 1;
     left: 0;
