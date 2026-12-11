@@ -66,6 +66,8 @@ body {
     font-size: 0.95rem;
     font-weight: 600;
     cursor: pointer;
+    flex-shrink: 0;
+    white-space: nowrap;
 }
 
 #upload_btn:hover {
@@ -91,16 +93,9 @@ body {
     display: flex;
     align-items: baseline;
     gap: 8px;
-
     margin: 20px;
     padding: 16px 20px;
-
-    background-color: var(--white);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    box-shadow: var(--shadow);
-
-    color: var(--forest);
+    color: var(--sand);
 }
 
 /* list view/card styling */
