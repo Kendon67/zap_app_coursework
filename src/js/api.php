@@ -100,20 +100,15 @@ class sightingsAPI
             return;
         }
 
-        if (!$this->validateAlphanumeric($species)) {
-            $this->statuscode = 400;
-            return;
-        }
-
         $image = $this->validateImage();
         if ($image === false) {
             $this->statuscode = 400;
             return;
         }
 
-        $sql = "INSERT INTO `sightings` (client_uuid, species, longitude, latitude, gps_accuracy,
+        $sql = "INSERT INTO `sightings` (client_uuid, , longitude, latitude, gps_accuracy,
                  date, status, mortality_type, notes) 
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
 
         $stmt = $this->prepareStmt($sql);
         if (!$stmt) {
@@ -121,7 +116,7 @@ class sightingsAPI
         }
 
         $stmt->bind_param(
-            "ssdddssss", $client_uuid, $species, $longitude, $latitude, $gps_accuracy, $date, $status, $mortality_type, $notes
+            "sdddssss", $client_uuid, $longitude, $latitude, $gps_accuracy, $date, $status, $mortality_type, $notes
         );
 
         // perform both POSTs, if either fail rollback the transaction

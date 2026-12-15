@@ -99,7 +99,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             cardContent.classList.add('card_content');
 
             cardContent.innerHTML = `
-            <h3>${sighting.species}</h3>
+            <h3>Sighting #${sighting.id}</h3>
             <p>Status: ${sighting.status}</p>
             <p>Date: ${sighting.date}</p>
             ${sighting.mortality_type ? `<p>Mortality: ${sighting.mortality_type}</p>` : ''}
@@ -109,7 +109,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             if (sighting.image_path) {
                 const img = document.createElement('img');
                 img.src = '../' + sighting.image_path;
-                img.alt = `Photo of ${sighting.species}`;
+                img.alt = `Photo of sighting`;
                 img.loading = 'lazy';
                 sightingsCard.appendChild(img);
             }
