@@ -106,7 +106,7 @@ class sightingsAPI
             return;
         }
 
-        $sql = "INSERT INTO `sightings` (client_uuid, , longitude, latitude, gps_accuracy,
+        $sql = "INSERT INTO `sightings` (client_uuid, longitude, latitude, gps_accuracy,
                  date, status, mortality_type, notes) 
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
 
