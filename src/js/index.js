@@ -23,9 +23,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     };
 
     // main page elements
-    const sightingsPage = document.getElementById("sightings_page");
-    const sightingsPageBtn = document.getElementById("sightings_page_btn");
     const sightingsContainer = document.querySelector('#sightings_container');
+    const sightingsCount = document.getElementById('sightings_count');
     let sightingsArray = [];
 
     // gps and date variables for use in formdata
@@ -35,6 +34,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     const uploadFormContainer = document.getElementById("upload_form_container");
     const statusRadios = document.querySelectorAll('input[name="status"]');
+    const mortalityLabel = document.getElementById('mortality_label');
     const mortalitySelection = document.getElementById('mortality_type');
     const uploadForm = document.getElementById('upload_form');
     const uploadBtn = document.getElementById('upload_btn');
@@ -72,14 +72,13 @@ document.addEventListener('DOMContentLoaded', async () => {
             if (!response.ok) {
                 alert("Something Went Wrong. Please Try Again");
                 throw new Error(`HTTP error status: ${response.status}`);
-
-            } else if(response.status === 204) {
+            } else if (response.status === 204) {
                 sightingsArray = [];
                 loadSightings();
                 sightingsContainer.innerHTML = '<p id="no_sightings">No Sightings Found</p>';
                 return;
             }
-            
+
             const data = await response.json();
             sightingsArray = data.results;
             loadSightings();
@@ -91,27 +90,32 @@ document.addEventListener('DOMContentLoaded', async () => {
     // uses fetched data to create cards for display to the user
     async function loadSightings() {
         sightingsContainer.innerHTML = '';
+        sightingsCount.textContent = sightingsArray.length +  " Recorded Sightings";
+
         sightingsArray.forEach(sighting => {
-            const sightingCard = document.createElement('div');
-            sightingCard.classList.add('card');
+            const sightingsCard = document.createElement('div');
+            sightingsCard.classList.add('card');
+            const cardContent = document.createElement('div');
+            cardContent.classList.add('card_content');
+
+            cardContent.innerHTML = `
+            <h3>Sighting #${sighting.id}</h3>
+            <p>Status: ${sighting.status}</p>
+            <p>Date: ${sighting.date}</p>
+            ${sighting.mortality_type ? `<p>Mortality: ${sighting.mortality_type}</p>` : ''}
+            <p>Latitude: ${sighting.latitude}</p>
+            <p>Longitude: ${sighting.longitude}</p>`;
 
             if (sighting.image_path) {
                 const img = document.createElement('img');
                 img.src = '../' + sighting.image_path;
-                img.alt = `Photo of ${sighting.species}`;
+                img.alt = `Photo of sighting`;
                 img.loading = 'lazy';
-                sightingCard.appendChild(img);
+                sightingsCard.appendChild(img);
             }
 
-            sightingCard.innerHTML = `
-                <h3>${sighting.species}</h3>
-                <p>Status: ${sighting.status}</p>
-                <p>Date: ${sighting.date}</p>
-                <p>Latitude: ${sighting.latitude}</p>
-                <p>Longitude: ${sighting.longitude}</p>
-            `;
-
-            sightingsContainer.appendChild(sightingCard);
+            sightingsCard.appendChild(cardContent);
+            sightingsContainer.appendChild(sightingsCard);
         });
     }
 
@@ -349,14 +353,6 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     //-------- Event Listeners --------//
 
-    // navigation button listeners
-
-    sightingsPageBtn.addEventListener('click', (e) => {
-        e.preventDefault();
-        hideAllPages();
-        sightingsPage.style.display = 'block';
-    });
-
     // open picker for image upload options
     addImageBtn.addEventListener('click', (e) => {
         e.preventDefault();
@@ -425,7 +421,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             } else {
                 alert("Photo Capture Failed. Please Try Again.");
             }
-        },'image/jpeg');
+        }, 'image/jpeg');
     });
 
     // create streaming window and start camera
@@ -456,9 +452,11 @@ document.addEventListener('DOMContentLoaded', async () => {
             if (e.target.value == "Alive") {
                 mortalitySelection.style.display = 'none';
                 mortalitySelection.value = '';
+                mortalityLabel.style.display = 'none';
             } else if (e.target.value == "Dead") {
                 mortalitySelection.style.display = 'flex';
                 mortalitySelection.value = '';
+                mortalityLabel.style.display = 'block';
             }
         });
     });
@@ -494,10 +492,14 @@ document.addEventListener('DOMContentLoaded', async () => {
     window.addEventListener('online', async () => {
         try {
             await uploadQueuedSightings();
-            alert("Connectivity Restored: Queued Sightings Uploaded."); 
+            alert("Connectivity Restored: Queued Sightings Uploaded.");
         } catch (e) {
             console.error("online sync error: ", e);
         }
+    });
+
+    window.addEventListener('offline', () => {
+        alert("Connectivity Lost: Sightings will be uploaded when connectivity is restored.");
     });
 
     // load form from previous session if exists

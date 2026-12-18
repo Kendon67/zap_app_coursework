@@ -11,6 +11,8 @@
     --muted: #78847B;
     --border: #E6E1D6;
     --shadow: 0 4px 16px rgba(25, 61, 50, 0.07);
+    --header-text: 'Montserrat';font-size: 22px;
+    --main-text: 'Inter';font-size: 16px;
 }
 
 * {
@@ -26,65 +28,98 @@ body {
     padding: 0 0 90px;
     background-color: var(--cream);
     color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont,
-                 "Segoe UI", sans-serif;
 }
 
 #sightings_page{
     padding-bottom: 100px;
 }
 
-/* Navbar styles */
-.navbar {
-    background-color: #333;
-    overflow: hidden;
-    position: fixed;
-    bottom: 0;
+/* Banner styling */
+.banner {
+    background: var(--forest);
+    color: var(--cream);
+    padding: 20px 5%;
+}
+
+.banner_content {
     width: 100%;
+    max-width: none;
+    margin: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
 }
 
-.navbar a {
-    float:left;
-    display: block;
-    color: white;
-    text-align: center;
-    padding: 14px 16px;
-    text-decoration: none;
-    font-size: 18px;
+.banner_content h1 {
+    font-size: 1.8rem;
+    font-family: var(--header-text);
+    margin: 0;
+    align-self: start;
 }
 
-
-.navbar a:hover,
-.navbar a.active {
+#upload_btn {
+    background: var(--cream);
     color: var(--forest);
+    border: none;
+    border-radius: 8px;
+    padding: 11px 18px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+
+#upload_btn:hover {
+    background: var(--sand);
+}
+
+@media (max-width: 600px) {
+    .banner {
+        padding: 16px 5%;
+    }
+
+    .banner_content h1 {
+        font-size: 1.4rem;
+    }
+
+    #upload_btn {
+        padding: 10px 12px;
+        font-size: 0.85rem;
+    }
+}
+
+#sightings_count {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin: 20px;
+    padding: 16px 20px;
+    color: var(--sand);
 }
 
 /* list view/card styling */
-
-.list-view {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 1rem;
-    padding: 1rem;
+#sightings_container {
     width: 100%;
-    box-sizing: border-box;
-}
-
-#card_container {
-    width: 100%;
-    max-width: 900px;
     margin: 20px auto;
     padding: 0 16px;
-
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
 }
 
-
 .card {
+    display: flex;
+    align-items: center;
+    gap: 20px;
     width: 100%;
-    box-sizing: border-box;
+    padding: 16px;
+    background-color: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .card:hover {
@@ -93,66 +128,58 @@ body {
 }
 
 .card img {
-    display: block;
-    width: 100%;
-    height: 100%;
+    width: 130px;
+    height: 130px;
+    min-width: 130px;
     object-fit: cover;
-    border-radius: 12px;
+    border-radius: 8px;
 }
 
-.card h2 {
+.card_content {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+    gap: 5px;
+}
+
+.card_content h3 {
+    margin: 0 0 6px;
     color: var(--forest);
-    font-size: 1.25rem;
-    font-weight: 650;
-    margin: 0 0 8px;
+    font-size: 1.2rem;
 }
 
-.card p {
+.card_content p {
+    margin: 0;
     color: var(--muted);
-    font-size: 0.95rem;
-    line-height: 1.5;
-    margin: 0 0 8px;
-}
-
-.card footer {
-    background-color: #EDF1E9;
-    color: var(--forest);
-    padding: 12px;
-    border-radius: 10px;
     font-size: 0.9rem;
+    line-height: 1.5;
 }
 
+@media (max-width: 500px) {
+    .card {
+        gap: 12px;
+        padding: 12px;
+    }
+
+    .card img {
+        width: 100px;
+        height: 100px;
+        min-width: 100px;
+    }
+
+    .card h3 {
+        font-size: 1.1rem;
+    }
+
+    .card p {
+        font-size: 0.85rem;
+    }
+}
 
 @media (min-width: 600px) {
-
-    #card_container {
-        grid-template-columns:
-            repeat(auto-fill, minmax(260px, 1fr));
-    }
-
-    .list-view {
-        padding: 24px;
-    }
-
-    .navbar {
-        min-height: 70px;
-    }
-}
-
-
-@media (max-width: 380px) {
-
-    .navbar a {
-        font-size: 11px;
-        padding: 8px 2px;
-    }
-
-    .card {
-        padding: 10px;
-    }
-
-    .card h2 {
-        font-size: 1.1rem;
+    #sightings_container {
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
     }
 }
 
@@ -166,17 +193,6 @@ button {
 }
 
 /* camera feature styling*/
-#add_image_btn {
-    width: 100%;
-    padding: 14px;
-    background-color: var(--forest);
-    color: var(--white);
-    border: none;
-    border-radius: 12px;
-    font-size: 16px;
-    font-weight: 600;
-    cursor: pointer;
-}
 
 .photo_picker {
     display: none;
@@ -254,6 +270,7 @@ button {
     margin: 0;
 }
 
+
 #canvas {
     display: none;
 }
@@ -299,20 +316,76 @@ button {
     background-color: rgba(0, 0, 0, 0.4);
     flex-direction: column;
     gap: 0.75rem;
+    border-radius: 8px;
 }
 
 .upload_form_content {
-    background-color: #fefefe;
-    margin: 15% auto;
-    padding: 20px;
-    border: 1px solid #888
+    display: flex;
+    background-color: var(--cream);
+    width: 90%;
+    max-width: 450px;
+    margin: auto;
+    padding: 30px;
+    gap: 10px;
+    flex-direction: column;
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+}
+
+.upload_form_content h2 {
+    margin: 0;
+    color: var(--forest);
+    font-size: 1.5rem;
+    text-align: center;
+    margin-bottom: 6px;
+    
+}
+
+.form_btn{
+    width: 100%;
+    padding: 12px;
+    background-color: var(--forest);
+    color: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-size: 0.95rem;
+}
+
+.form_btn:hover {
+    background-color: var(--forest-light);
+}
+
+#close_form_btn {
+    background-color: var(--forest-light);
+    color: var(--forest);
+    border: 1px solid black;
+    right: 16px;
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    background: transparent;
+    color: var(--muted);
+    border: none;
+    font-size: 28px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+#close_form_btn:hover {
+    background-color: var(--border);
+    color: var(--forest);
 }
 
 #mortality_type {
     display: none;
 }
 
+@media (max-width: 500px) {
+    .upload_form_content {
+        padding: 22px;
+    }
 
-/*TODO: 
-* Fix bug where highlighted card will overlap the nav bar
-*/
+    .upload_form_content h2 {
+        font-size: 1.3rem;
+    }
+}

@@ -69,24 +69,14 @@ class sightingsAPI
     public function uploadSighting()
     {
         if (
-            !isset(
-            $_POST['client_uuid'],
-            $_POST['species'],
-            $_POST['longitude'],
-            $_POST['latitude'],
-            $_POST['gps_accuracy'],
-            $_POST['date'],
-            $_POST['status'],
-            $_POST['notes']
-        )
+            !isset($_POST['client_uuid'], $_POST['longitude'], $_POST['latitude'], 
+            $_POST['gps_accuracy'], $_POST['date'], $_POST['status'],$_POST['notes'])
         ) {
-
             $this->statuscode = 400;
             return;
         }
 
         $client_uuid = htmlspecialchars(strip_tags(trim($_POST['client_uuid'])));
-        $species = htmlspecialchars(strip_tags(trim($_POST['species'])));
         $longitude = filter_var($_POST['longitude'], FILTER_VALIDATE_FLOAT);
         $latitude = filter_var($_POST['latitude'], FILTER_VALIDATE_FLOAT);
         $gps_accuracy = filter_var($_POST['gps_accuracy'], FILTER_VALIDATE_FLOAT);
@@ -110,20 +100,15 @@ class sightingsAPI
             return;
         }
 
-        if (!$this->validateAlphanumeric($species)) {
-            $this->statuscode = 400;
-            return;
-        }
-
         $image = $this->validateImage();
         if ($image === false) {
             $this->statuscode = 400;
             return;
         }
 
-        $sql = "INSERT INTO `sightings` (client_uuid, species, longitude, latitude, gps_accuracy,
+        $sql = "INSERT INTO `sightings` (client_uuid, longitude, latitude, gps_accuracy,
                  date, status, mortality_type, notes) 
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
 
         $stmt = $this->prepareStmt($sql);
         if (!$stmt) {
@@ -131,16 +116,7 @@ class sightingsAPI
         }
 
         $stmt->bind_param(
-            "ssdddssss",
-            $client_uuid,
-            $species,
-            $longitude,
-            $latitude,
-            $gps_accuracy,
-            $date,
-            $status,
-            $mortality_type,
-            $notes
+            "sdddssss", $client_uuid, $longitude, $latitude, $gps_accuracy, $date, $status, $mortality_type, $notes
         );
 
         // perform both POSTs, if either fail rollback the transaction
@@ -247,11 +223,9 @@ class sightingsAPI
         if ($longitude === false || $longitude < -180 || $longitude > 180) {
             return false;
         }
-
         if ($latitude === false || $latitude < -90 || $latitude > 90) {
             return false;
         }
-
         if ($gps_accuracy === false || $gps_accuracy < 0) {
             return false;
         }
